@@ -553,10 +553,10 @@ pres.addSection({ title: "Method" });
 pres.addSection({ title: "Experiments" });
 {
   const s = slide("Experiments", "EXPERIMENTAL SETUP", "실험 설정",
-    "[Top left] Base model은 Qwen3-30B-A3B입니다. 수학 추론에서는 GPT-OSS-120B가 만든 tool-integrated reasoning 데이터로 먼저 SFT를 하고, 그 model로 policy와 value model을 초기화합니다.\n\n[Top right] Batch size는 128로 맞췄습니다. SAO는 prompt 128개에 rollout 하나씩, GRPO는 prompt 16개에 rollout 8개씩입니다.\n\n[Bottom left] Benchmark는 수학 추론 네 개와 SWE-Bench Verified입니다. SWE-Bench는 OpenHands로 최대 300 turn입니다.\n\n[Bottom right] 비교 대상은 표준 GRPO와, 여기에 DIS를 붙인 GRPO입니다.");
+    "[Top left] Base model은 Qwen3-30B-A3B-Thinking-2507입니다. 이하 줄여서 Qwen3-30B-A3B라고 부르겠습니다. 수학 추론에서는 GPT-OSS-120B가 만든 tool-integrated reasoning 데이터로 먼저 SFT를 하고, 그 model로 policy와 value model을 초기화합니다.\n\n[Top right] Batch size는 128로 맞췄습니다. SAO는 prompt 128개에 rollout 하나씩, GRPO는 prompt 16개에 rollout 8개씩입니다.\n\n[Bottom left] Benchmark는 수학 추론 네 개와 SWE-Bench Verified입니다. SWE-Bench는 OpenHands로 최대 300 turn입니다.\n\n[Bottom right] 비교 대상은 표준 GRPO와, 여기에 DIS를 붙인 GRPO입니다.");
   takeaway(s, "Qwen3-30B-A3B를 batch 128로 학습함. Math reasoning 4종과 SWE-Bench Verified로 평가함.");
   const cells = [
-    ["Model", "Qwen3-30B-A3B", "수학 추론은 TIR 데이터로 SFT한 뒤 시작"],
+    ["Model", "Qwen3-30B-A3B-Thinking-2507", "수학 추론은 TIR 데이터로 SFT한 뒤 시작 (이하 Qwen3-30B-A3B로 표기)"],
     ["Batch", "128 rollouts", "SAO: 128 prompts × 1  /  GRPO: 16 prompts × 8"],
     ["Benchmarks", "Math reasoning 4종 + SWE-Bench Verified", "AIME2025, BeyondAIME, HMMT Nov 2025, IMOAnswerBench"],
     ["Baselines", "GRPO, GRPO (w/ DIS)", "GRPO (w/ DIS): GRPO에 DIS만 적용"],
