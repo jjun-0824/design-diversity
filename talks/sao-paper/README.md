@@ -3,7 +3,8 @@
 "Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning" (arXiv:2607.07508) 발표용 슬라이드.
 
 - `sao-paper-talk.pptx` — 완성본 (29장, 16:9, 발표자 노트 포함, 글꼴: 맑은 고딕)
-- `build.js` — 슬라이드 생성 스크립트 (pptxgenjs)
+- `script.md` — 발표 대본. 장마다 예상 시간이 있고, 발표자 노트의 원본임
+- `build.js` — 슬라이드 생성 스크립트 (pptxgenjs). `script.md`를 읽어 발표자 노트에 넣음
 - `render_equations.js` — 수식을 MathJax로 렌더링해 `eq/*.png`와 `eq/meta.json`을 만듦
 - `fix_theme_fonts.py` — 테마의 한글 글꼴을 맑은 고딕으로 지정
 - `eq/` — 렌더링된 수식 이미지

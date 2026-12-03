@@ -94,7 +94,20 @@ function takeaway(s, text, sub, y = 4.3) {
   T(s, text, MX, 1.12 - DY, CW, 0.62, { fontSize: 12.5, color: INK, valign: "top" });
   if (sub) T(s, sub, MX + 0.1, y, CW - 0.2, 0.4, { fontSize: 10, color: MUTED });
 }
+// speaker notes come from script.md ("## N. title" sections, in slide order)
+const SCRIPT = (() => {
+  const md = require("fs").readFileSync(path.join(__dirname, "script.md"), "utf8");
+  const out = {};
+  md.split(/^## /m).slice(1).forEach((sec) => {
+    const m = sec.match(/^(\d+)\. [^\n]*\n([\s\S]*)$/);
+    if (m) out[Number(m[1])] = m[2].trim();
+  });
+  return out;
+})();
+let SLIDE_NO = 1; // slide 1 is the title slide
 function slide(section, kicker, title, notes) {
+  SLIDE_NO += 1;
+  if (SCRIPT[SLIDE_NO]) notes = SCRIPT[SLIDE_NO];
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
   s.addText(kicker, { placeholder: "kicker" });
   s.addText(R(title), { placeholder: "title" });
@@ -123,7 +136,7 @@ pres.addSection({ title: "Intro" });
   s.addText("Zhenyu Hou      Yujiang Li      Jie Tang      Yuxiao Dong", { placeholder: "authors" });
   s.addText("Tsinghua University  ·  Z.AI", { placeholder: "affil" });
   s.addText("arXiv:2607.07508", { placeholder: "venue" });
-  s.addNotes("오늘 소개할 논문은 Single-Rollout Asynchronous Optimization, 줄여서 SAO입니다. Tsinghua University와 Z.AI에서 나왔고, GLM-5.2의 agentic RL pipeline에 실제로 쓰였습니다.\n\n문제, 방법 세 가지, 실험 결과 순서로 말씀드리겠습니다.");
+  s.addNotes(SCRIPT[1] || "");
 }
 
 {
