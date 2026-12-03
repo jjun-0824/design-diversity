@@ -402,17 +402,29 @@ pres.addSection({ title: "Intro" });
   const w = (CW - 0.4) / 3;
   [["pi_theta", "Current policy", "지금 학습 중인 policy"], ["pi_old", "Old policy", "Update 직전의 policy"], ["pi_roll", "Rollout policy", "Rollout을 실제로 생성한 policy"]].forEach(([p, k, d], i) => {
     const x = MX + i * (w + 0.2);
-    card(s, x, 1.3, w, 1.15, i === 1 ? TINT : CARD);
-    EQ(s, p, x + 0.22, 1.38, w - 0.44, 0.42, 20, "left");
-    T(s, k, x + 0.22, 1.8, w - 0.44, 0.26, { fontSize: 12, bold: true, valign: "middle" });
-    T(s, d, x + 0.22, 2.07, w - 0.44, 0.26, { fontSize: 11, color: MUTED, valign: "middle" });
+    card(s, x, 1.3, w, 0.8, i === 1 ? TINT : CARD);
+    EQ(s, p, x + 0.2, 1.36, 0.9, 0.68, 18, "left");
+    T(s, k, x + 1.15, 1.4, w - 1.3, 0.28, { fontSize: 12, bold: true, valign: "middle" });
+    T(s, d, x + 1.15, 1.7, w - 1.3, 0.28, { fontSize: 10, valign: "middle", noBullet: true });
   });
-  card(s, MX, 2.65, CW, 1.1);
-  label(s, "DECOUPLED PPO의 IMPORTANCE RATIO", MX + 0.22, 2.73, 5);
-  EQ(s, "decoupled", MX + 0.22, 2.97, 4.0, 0.72, 17, "left");
-  T(s, "앞: stale off-policy 보정  /  뒤: training–rollout mismatch 보정", MX + 4.5, 2.95, 4.3, 0.72, { fontSize: 11, valign: "middle", noBullet: true });
-  takeaway(s, "Rollout과 training을 분리하면 policy가 세 개가 됨. Rollout 도중 model이 여러 번 update되어 정확한 old policy를 구할 수 없음.",
-    "정확한 old policy를 구하려면 checkpoint 이력을 모두 보관해야 함.", 4.0);
+  const lw = 5.3, rw = CW - lw - 0.2, cy = 2.3, ch = 1.7;
+  card(s, MX, cy, lw, ch);
+  label(s, "기존 방식: RATIO 2개를 따로 씀", MX + 0.22, cy + 0.08, lw - 0.44);
+  [["r_ppo", "PPO의 clip에 씀", "Old policy에서 얼마나 달라졌는지"], ["r_mis", "보정 weight로 씀", "학습과 rollout 사이의 차이"]].forEach(([e, h, d], k) => {
+    const y = cy + 0.42 + k * 0.6;
+    T(s, k === 0 ? "①" : "②", MX + 0.22, y, 0.3, 0.5, { fontSize: 13, bold: true, color: BLUE, valign: "middle" });
+    EQ(s, e, MX + 0.55, y, 1.5, 0.5, 15, "left");
+    T(s, h, MX + 2.2, y, 3.0, 0.25, { fontSize: 11, bold: true, valign: "middle", noBullet: true });
+    T(s, d, MX + 2.2, y + 0.25, 3.0, 0.25, { fontSize: 10, valign: "middle", noBullet: true });
+  });
+  const rx = MX + lw + 0.2;
+  card(s, rx, cy, rw, ch, TINT);
+  label(s, "SAO: RATIO 1개", rx + 0.22, cy + 0.08, rw - 0.44);
+  EQ(s, "r_dis", rx + 0.22, cy + 0.42, rw - 0.44, 0.5, 16, "left");
+  T(s, "기록해 둔 log-prob으로 바로 계산함", rx + 0.22, cy + 1.02, rw - 0.44, 0.25, { fontSize: 11, bold: true, valign: "middle", noBullet: true });
+  T(s, "Old policy가 필요 없음", rx + 0.22, cy + 1.27, rw - 0.44, 0.25, { fontSize: 10, valign: "middle", noBullet: true });
+  LIST(s, ["①과 ②를 곱하면 SAO의 ratio와 같은 값임. 차이는 old policy를 거쳐 둘로 나눠 쓰느냐임", "기존 방식은 ①, ② 모두 old policy의 확률이 필요한데, rollout 도중 model이 여러 번 바뀌어 정확히 구할 수 없음"], MX + 0.1, 4.12, CW - 0.2, 0.5, 10.5);
+  takeaway(s, "기존 방식은 ratio를 둘로 나눠 쓰는데, 둘 다 old policy가 필요함. SAO는 old policy를 빼고 ratio 하나로 합침.");
 }
 pres.addSection({ title: "Method" });
 {

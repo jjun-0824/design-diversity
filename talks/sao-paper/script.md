@@ -151,17 +151,19 @@ GPU가 쉬지 않는 대신 대가가 있습니다. 맨 아래의 긴 rollout을
 
 [아래] 그래서 질문은 이것입니다. Group 없이 rollout 하나로 안정적으로 학습할 수 있는가.
 
-## 12. 문제 2: Policy lag (1.5분)
+## 12. 문제 2: Policy lag (2분)
 
 두 번째 문제입니다.
 
 [위] 비동기 PPO에는 policy가 세 개 있습니다. 지금 학습 중인 policy, update 직전의 old policy, 그리고 rollout을 실제로 만든 rollout policy입니다.
 
-[가운데] 그래서 기존 방식은 importance ratio를 두 단계로 나눠 계산합니다. 여기에 old policy의 확률이 필요합니다.
+[왼쪽 아래] 기존 방식은 importance ratio를 두 개로 나눠서 따로 씁니다. 1번은 지금 policy와 old policy의 비입니다. PPO의 clip에 씁니다. Old policy에서 너무 멀어지지 않게 하는 용도입니다. 2번은 old policy와 rollout policy의 비입니다. 학습과 rollout 사이의 차이를 보정하는 weight로 씁니다.
 
-[아래] 그런데 비동기에서는 trajectory 하나를 만드는 동안 model이 여러 번 update됩니다. 앞부분과 뒷부분을 만든 버전이 다를 수 있습니다. 정확한 old policy 확률을 구하려면 과거 checkpoint를 전부 보관해야 하는데, 현실적으로 불가능합니다.
+둘 다 old policy의 확률이 필요합니다. 그런데 비동기에서는 trajectory 하나를 만드는 동안 model이 여러 번 update됩니다. 정확한 old policy 확률을 구하려면 과거 checkpoint를 전부 보관해야 하는데, 현실적으로 불가능합니다.
 
-SAO는 old policy를 계산에서 아예 빼 버립니다. 다음 장부터 방법입니다.
+[오른쪽 아래] SAO는 old policy를 빼고 ratio 하나로 합칩니다. 지금 policy와 rollout policy의 비입니다. Rollout 때 기록해 둔 log-prob으로 바로 계산할 수 있습니다.
+
+1번과 2번을 곱하면 SAO의 ratio와 같은 값입니다. 그래서 값 자체가 새로운 것은 아닙니다. 차이는 old policy를 거쳐서 둘로 나눠 쓰느냐, 하나로 쓰느냐입니다. 기준점이 old policy에서 rollout policy로 바뀌는 것이고, 이 ratio를 어떻게 걸러 쓰는지는 다음다음 장에서 봅니다.
 
 ## 13. SAO: 세 가지 설계 (1분)
 

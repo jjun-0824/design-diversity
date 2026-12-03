@@ -28,6 +28,7 @@ const E = {
   v_st: [`V(s_t)`, B],
   adv_ppo: [`\\hat{A}_t=\\sum_{l\\ge 0}(\\gamma\\lambda)^{l}\\,\\delta_{t+l},\\quad \\delta_t=\\mathrm{reward}_t+\\gamma V(s_{t+1})-V(s_t)`, K],
   adv_grpo: [`\\hat{A}_{i,t}=\\frac{R_i-\\mathrm{mean}(R_1,\\dots,R_G)}{\\mathrm{std}(R_1,\\dots,R_G)}`, K],
+  r_mis: [`\\pi_{${old}}\\,/\\,\\pi_{${ro}}`, K],
   y1: [`y_1`, W], y2: [`y_2`, W], y3: [`y_3`, W], yT: [`y_T`, W],
 };
 (async () => {
