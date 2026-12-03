@@ -227,11 +227,11 @@ pres.addSection({ title: "Intro" });
 }
 {
   const s = slide("Intro", "BACKGROUND: CRITIC", "Critic: LLM이 숫자 하나를 출력하게 만든 model",
-    "Critic이 어떻게 생겼는지 보겠습니다.\n\n[Top] Policy는 token sequence를 받아 LLM backbone을 거치고, LM head에서 다음 token의 확률 분포를 냅니다. Vocabulary 크기만큼의 출력입니다.\n\n[Bottom] Critic은 같은 구조의 LLM을 하나 더 둔 것입니다. 다만 마지막에 확률 분포 대신 숫자 하나를 냅니다. 이 숫자가 value이고, 여기서부터 계속 진행했을 때 받을 reward의 기대값입니다. 각 token 위치마다 value가 하나씩 나옵니다.\n\n[Bottom note] 그래서 PPO는 model이 하나 더 필요하고 memory가 약 두 배 듭니다. GRPO가 critic을 없앤 이유입니다. 이 논문에서는 policy와 같은 SFT model로 critic을 초기화하고, attention은 freeze한 채 MoE layer만 학습합니다. Head의 세부 구조는 논문에 나와 있지 않아서, 그림은 일반적인 구현 기준으로 그렸습니다.");
+    "Critic이 어떻게 생겼는지 보겠습니다.\n\n[Top] Policy는 token sequence를 받아 LLM backbone을 거치고, LM head에서 다음 token의 확률 분포를 냅니다. Vocabulary 크기만큼의 출력입니다.\n\n[Bottom] Critic은 같은 구조의 LLM을 하나 더 둔 것입니다. 다만 마지막에 확률 분포 대신 숫자 하나를 냅니다. 이 숫자가 value이고, 여기서부터 계속 진행했을 때 받을 reward의 기대값입니다. 각 token 위치마다 value가 하나씩 나옵니다.\n\n[Bottom note] 그래서 PPO는 model이 하나 더 필요하고 memory가 약 두 배 듭니다. GRPO가 critic을 없앤 이유입니다. 이 논문에서는 policy와 같은 SFT model로 critic을 초기화하고, attention은 freeze한 채 MoE layer만 학습합니다. 크기를 보면, 이 model의 hidden state는 2,048차원이고 vocabulary는 151,936개입니다. 그래서 LM head는 parameter가 약 3억 1천만 개입니다. Value head는 숫자 하나만 내면 되므로, linear layer 하나라면 약 2천 개입니다. Head만 보면 critic이 훨씬 작지만, 30B인 backbone이 같은 크기라 model 전체로는 거의 같습니다. Hidden과 vocabulary 크기는 공개된 model 설정값이고, value head의 구조는 논문에 나와 있지 않아서 linear layer 하나로 가정했습니다.");
   takeaway(s, "Policy와 같은 구조의 LLM을 하나 더 두고, 각 token 위치에서 숫자 하나(value)를 출력함. Value는 거기서부터 계속했을 때 받을 reward의 기대값임.");
   const rowsD = [
-    ["POLICY (ACTOR)", ["Token sequence", "LLM backbone", "LM head", "다음 token의 확률 분포"], false],
-    ["CRITIC (VALUE MODEL)", ["Token sequence", "LLM backbone (별도 copy)", "Value head", "Scalar 1개: value"], true],
+    ["POLICY (ACTOR)", ["Token sequence", "LLM backbone\nhidden 2,048", "LM head\n2,048 → 151,936", "다음 token의 확률 분포\n(vocabulary 151,936개)"], false],
+    ["CRITIC (VALUE MODEL)", ["Token sequence", "LLM backbone (별도 copy)\nhidden 2,048", "Value head\n2,048 → 1", "Scalar 1개: value"], true],
   ];
   const g = 0.36, bw = (CW - 3 * g) / 4;
   rowsD.forEach(([lab, boxes, crit], r) => {
@@ -240,12 +240,12 @@ pres.addSection({ title: "Intro" });
     boxes.forEach((b, i) => {
       const x = MX + i * (bw + g), last = i === 3;
       card(s, x, y + 0.28, bw, 0.72, last ? (crit ? BLUE : TINT) : CARD, "box");
-      T(s, b, x + 0.1, y + 0.28, bw - 0.2, 0.72, { fontSize: 12, bold: last, color: last && crit ? WHITE : INK, align: "center", valign: "middle" });
+      T(s, b, x + 0.06, y + 0.28, bw - 0.12, 0.72, { fontSize: 11, noBullet: true, bold: last, color: last && crit ? WHITE : INK, align: "center", valign: "middle" });
       if (i < 3) s.addShape(pres.shapes.LINE, { x: x + bw + 0.05, y: y + 0.64, w: g - 0.1, h: 0, line: { color: H.accent1, width: 1.5, endArrowType: "triangle" } });
     });
   });
-  LIST(s, ["Model이 하나 더 필요해 memory가 약 2배 듦 (GRPO가 critic을 없앤 이유)", "이 논문: policy와 같은 SFT model로 초기화하고, attention은 freeze, MoE layer만 학습함"], MX + 0.1, 3.75, CW - 0.2, 0.55, 11);
-  T(s, "Head의 세부 구조는 논문에 없어 일반적인 구현 기준으로 그림.", MX + 0.1, 4.33, CW - 0.2, 0.25, { fontSize: 10, noBullet: true });
+  LIST(s, ["Head 크기: LM head는 2,048 × 151,936 ≈ 3.1억 parameter, value head는 linear 1층이면 약 2천 parameter", "Backbone은 같은 크기라, model이 하나 더 필요해 memory가 약 2배 듦 (GRPO가 critic을 없앤 이유)", "이 논문: policy와 같은 SFT model로 초기화하고, attention은 freeze, MoE layer만 학습함"], MX + 0.1, 3.72, CW - 0.2, 0.7, 10.5);
+  T(s, "Hidden과 vocabulary 크기는 Qwen3-30B-A3B의 공개 config 기준. Value head의 구조는 논문에 없어 linear 1층으로 가정함.", MX + 0.1, 4.47, CW - 0.2, 0.25, { fontSize: 10, noBullet: true });
 }
 {
   const s = slide("Intro", "BACKGROUND: CRITIC", "Critic은 실제 reward를 정답으로, 매 step 학습함",
