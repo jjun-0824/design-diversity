@@ -642,15 +642,15 @@ pres.addSection({ title: "Experiments" });
 // 11 ─ Online learning
 {
   const s = slide("Experiments", "RESULTS: ONLINE LEARNING", "Reward가 바뀌어도 빠르게 다시 적응함",
-    "마지막은 online learning simulation입니다. 실제 online 환경에서는 prompt당 trajectory 하나에만 feedback이 옵니다. Group이 필요한 GRPO로는 할 수 없는 설정입니다.\n\n[Left] 글쓰기 문체 task입니다. 선호하는 문체가 학습 도중 cute, chuunibyou, classical 순서로 바뀝니다. 회색 구간이 바뀌는 시점입니다. SAO는 그때마다 이전 문체를 버리고 새 문체로 넘어갑니다.\n\n[Right] Value model 대신 running mean을 baseline으로 쓰는 방법과 비교했습니다. Running mean은 과거 reward에 끌려서 적응이 늦고, 수렴 수준도 낮습니다.");
+    "마지막은 online learning simulation입니다. 실제 online 환경에서는 prompt당 trajectory 하나에만 feedback이 옵니다. Group이 필요한 GRPO로는 할 수 없는 설정입니다.\n\n[Left] 글쓰기 문체 task입니다. 선호하는 문체가 학습 도중 cute, chuunibyou, classical 순서로 바뀝니다. 회색 구간이 바뀌는 시점입니다. SAO는 그때마다 이전 문체를 버리고 새 문체로 넘어갑니다.\n\n[Right] Value model 대신 running mean을 baseline으로 쓰는 방법과 비교했습니다. 논문은 running mean이 적응이 늦고 수렴 수준도 낮다고 설명합니다. 다만 그림을 그대로 보면 차이가 크지는 않습니다. 첫 구간에서는 오히려 running mean의 reward가 더 높습니다. 선호가 바뀐 뒤인 둘째, 셋째 구간에서는 SAO가 더 높은 수준까지 회복합니다. 셋째 구간 초반에는 SAO가 더 깊이 떨어졌다가 올라옵니다. 한 번 실행한 결과이고 반복 실험이 없어서, 이 차이를 크게 해석하기는 어렵습니다.\n\n이 실험의 핵심은 running mean보다 얼마나 좋으냐보다, prompt당 응답 하나만으로도 학습이 된다는 점입니다.");
   const iw = 7.2, ih = iw * 513 / 1710;
   s.addImage({ path: P + "fig5.png", x: MX + (CW - iw) / 2, y: 1.25, w: iw, h: ih, altText: "(a) 문체별 accuracy, (b) SAO와 running mean의 training reward", objectName: "fig5" });
   const ix = MX + (CW - iw) / 2;
   T(s, "문체별 accuracy", ix, 3.45, iw / 2, 0.24, { fontSize: 10, color: MUTED, align: "center", valign: "middle" });
   T(s, "Training reward", ix + iw / 2, 3.45, iw / 2, 0.24, { fontSize: 10, color: MUTED, align: "center", valign: "middle" });
   takeaway(s, "Online 환경은 prompt당 trajectory를 하나만 주므로 GRPO는 쓸 수 없음. SAO는 reward 기준이 바뀔 때마다 빠르게 다시 적응함.",
-    "선호 문체가 cute → chuunibyou → classical로 바뀜. 회색 구간이 바뀌는 시점. 출처: 논문 Figure 5.", 4.35);
-  LIST(s, ["Reward: GLM-4.7이 quality와 style을 각각 0 또는 1로 판정해 곱함", "비교 대상 running mean: 최근 reward 128개의 평균을 baseline으로 씀"], MX + 0.1, 3.78, CW - 0.2, 0.5, 10.5);
+    "선호 문체가 cute → chuunibyou → classical로 바뀜. 회색 구간이 바뀌는 시점. 단일 실행 결과임. 출처: 논문 Figure 5.", 4.5);
+  LIST(s, ["Reward: GLM-4.7이 quality와 style을 각각 0 또는 1로 판정해 곱함", "비교 대상 running mean: 최근 reward 128개의 평균을 baseline으로 씀", "차이는 크지 않음: 1구간은 running mean이 더 높고, 2·3구간은 SAO가 더 높게 회복함"], MX + 0.1, 3.74, CW - 0.2, 0.7, 10.5);
 }
 
 // 12 ─ Summary
